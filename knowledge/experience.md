@@ -1,5 +1,13 @@
 # 開發經驗
 
+## 2026-12-10｜固定 GitHub Actions 版本並排程相依更新
+
+- **做法：** 將 `checkout`、`setup-node`、`configure-pages`、`upload-pages-artifact` 和 `deploy-pages` 固定至完整 commit SHA，並以註解保留對應版本。新增 Dependabot 設定，每週檢查根目錄的 GitHub Actions 與 npm 相依。
+- **原因：** major tag 可能隨上游更新而指向不同程式碼；完整 SHA 讓 workflow 使用內容固定且可重現，同時需有更新機制，避免版本固定後長期不更新。
+- **可重用範圍：** GitHub Actions workflow 用完整 SHA 綁定第三方 action，搭配 Dependabot 建立可審核的版本更新 PR；更新後依專案的測試與部署 gate 驗證新 SHA。
+- **注意事項：** SHA 應從官方 repository 的正式 release tag 核對，並保留人類可讀的版本註解；Dependabot 只會提出更新，仍需檢視其差異及 CI 結果。GitHub-hosted runner 支援本次使用的 Node.js 24 Actions。
+- **驗證：** 以 `git ls-remote` 核對五個 SHA 與官方版本 tags；`npm test` 的 81 項測試通過，覆蓋率為行 98.93%／分支 91.24%／函式 100%，`git diff --check` 通過。GitHub Actions run #79（提交 `f75838b`）測試與 Pages 部署皆成功。
+
 ## 2026-12-10｜將 Pages 部署 Actions 更新至 Node.js 24
 
 - **做法：** 將 Pages workflow 的 `configure-pages`、`upload-pages-artifact` 和 `deploy-pages` 從 v5／v4／v4 更新至 v6／v5／v5；其餘已使用 v6 的 checkout 與 setup-node 不變。
