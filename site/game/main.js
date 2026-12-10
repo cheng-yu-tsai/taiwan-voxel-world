@@ -4,6 +4,7 @@ import { DECORATIONS } from './world-objects.js';
 import { VoxelWorld } from './world.js';
 import { FirstPersonPlayer } from './player.js';
 import { GameUI } from './ui.js';
+import { clearSavedIsland, readSavedIsland, writeSavedIsland } from './saved-location.js';
 
 const canvas=document.querySelector('#world');
 const scene=new THREE.Scene();
@@ -59,6 +60,7 @@ const ui=new GameUI({
   travel:(island,transport)=>{
     if(!player)return;
     player.releaseLock();player.teleport(island);lastLocation=island.shortName;
+    writeSavedIsland(localStorage,ISLANDS,island.id);
     ui.updatePlayer(player.position,island);
     const prefix=transport==='boat'?'搭船':'搭飛機';
     ui.showToast(`${prefix}抵達${island.name}`);
@@ -72,6 +74,7 @@ const ui=new GameUI({
   importWorld:save=>{
     world.importSave(save);
     player.teleport(ISLANDS[0]);
+    clearSavedIsland(localStorage);
     player.position.set(WORLD_CONFIG.spawn.x,world.getSpawnPoint('main').y,WORLD_CONFIG.spawn.z);
     player.syncCamera();lastLocation=ISLANDS[0].shortName;
     ui.updatePlayer(player.position,ISLANDS[0]);
@@ -87,6 +90,7 @@ const ui=new GameUI({
   reset:()=>{
     if(!world||!player)return;
     world.reset();player.teleport(ISLANDS[0]);player.position.set(WORLD_CONFIG.spawn.x,world.getSpawnPoint('main').y,WORLD_CONFIG.spawn.z);
+    clearSavedIsland(localStorage);
     player.syncCamera();lastLocation=ISLANDS[0].shortName;
   },
 });
@@ -106,6 +110,12 @@ window.addEventListener('resize',resize);
 world=new VoxelWorld(scene,info=>ui.updateWorld(info));
 await world.generate();
 player=new FirstPersonPlayer(camera,canvas,world,ui);
+const savedIslandId=readSavedIsland(localStorage,ISLANDS,WORLD_CONFIG.spawn.islandId);
+if(savedIslandId!==WORLD_CONFIG.spawn.islandId){
+  const savedIsland=ISLANDS.find(island=>island.id===savedIslandId);
+  player.teleport(savedIsland);
+  lastLocation=savedIsland.shortName;
+}
 player.setSensitivity(Number(document.querySelector('#sensitivity').value));
 ui.updateWorld({count:world.getBlockCount(),saved:true});
 ui.updatePlayer(player.position,player.currentIsland);
