@@ -103,4 +103,18 @@
 
 ## 下一個技術檢查點
 
-兩次 Chrome 158 桌面分頁複測已記錄，但 OS 層級前景仍未確認。下一步在可確認視窗前景的 Chrome 用 DevTools Performance 擷取短 trace，檢查 Long Animation Frames、GPU 提交與瀏覽器排程；trace 不可用時保留其限制並避免無證據最佳化。另需在一台中階手機開啟[效能量測頁](../site/benchmark.html)，以相同標準選項記錄瀏覽器、裝置、視窗方向和效能數據；桌面數據不能推論行動裝置表現。
+2026-12-10 在 Codex 右側可見的公開效能頁以 Chrome 158、Windows x64、718×774、DPR 1.25 連跑兩次。瀏覽器回報 16 GB 裝置記憶體、JavaScript heap 28.8／18.9 MB、WebGL renderer `WebKit WebGL`，頁面全程 `visibility=visible`；兩次皆為 5,470 格，20,000 方塊壓力選項關閉。
+
+| 情境 | 第一次 | 第二次 |
+| --- | ---: | ---: |
+| 初始世界生成與網格（三次中位數） | 91.4 ms（71.6–120.8） | 102.1 ms（80.5–145.1） |
+| 單一區塊重建（十次中位數） | 5.1 ms | 5.1 ms |
+| 加 5,000 個分散方塊 | 208.8 ms | 194.8 ms |
+| 單一區塊加 2,000 個分層方塊 | 54.9 ms | 74.4 ms |
+| 畫面更新（3 秒） | 55.5 FPS；rAF 間隔 P50／P95／最大 16.7／17.1／99.8 ms | 52.4 FPS；rAF 間隔 P50／P95／最大 16.7／33.5／99.6 ms |
+| `render()` CPU 耗時 | P50 0.9 ms、P95 3.7 ms、最大 105.5 ms | P50 1.2 ms、P95 7.7 ms、最大 100.9 ms |
+| Long Animation Frames | 5 次，最長 330.3 ms | 4 次，最長 286.6 ms |
+
+兩次都沒有重現先前的約 1 FPS，更新率約 52–56 FPS；但各自仍有少數長影格。Long Animation Frames 腳本摘要包括「來源 URL 不可用」402.4／423.3 ms，以及量測頁 `benchmark.js` 106.6／101.8 ms，尚不足以歸因遊戲腳本或 GPU。這是在 Codex 右側工作區可見頁面中的量測，頁面 visibility 可確認為 visible；仍沒有 DevTools Performance trace 或 GPU 完成時間，也不能當成中階手機數據。先前低 FPS 現象目前未能在此環境重現，原因仍未定位。
+
+下一步仍是在可確認作業系統視窗前景的 Chrome 用 DevTools Performance 擷取短 trace，檢查 Long Animation Frames、GPU 提交與瀏覽器排程；trace 不可用時保留其限制並避免無證據最佳化。另需在一台中階手機開啟[效能量測頁](../site/benchmark.html)，以相同標準選項記錄瀏覽器、裝置、視窗方向和效能數據；桌面數據不能推論行動裝置表現。

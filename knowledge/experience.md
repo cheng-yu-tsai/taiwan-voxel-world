@@ -1,5 +1,14 @@
 # 開發經驗
 
+## 2026-12-10｜在右側可見瀏覽器重測桌面效能
+
+- **做法：** 在 Codex 右側可見工作區開啟公開效能頁，以 Chrome 158、Windows x64、718×774、DPR 1.25、WebGL renderer `WebKit WebGL`、5,470 格標準場景連續量測兩次，關閉 20,000 方塊壓力選項。兩次裝置記憶體回報皆為 16 GB，JavaScript heap 為 28.8／18.9 MB，頁面 visibility 初始和結束皆為 visible。
+- **結果：** 兩輪平均 55.5／52.4 FPS，rAF P95 為 17.1／33.5 ms，最大 99.8／99.6 ms；`render()` CPU P95 為 3.7／7.7 ms、最大 105.5／100.9 ms；Long Animation Frames 各 5／4 次、最長 330.3／286.6 ms。先前約 1 FPS 的異常沒有重現。腳本摘要有「來源 URL 不可用」402.4／423.3 ms，以及量測頁 `benchmark.js` 106.6／101.8 ms，尚無法據此定位原因。
+- **原因：** 先前量測曾在可見度為 visible 的頁面重現約 1 FPS，但未能判斷是否由應用程式內瀏覽器或 OS 視窗前景狀態造成；右側頁面提供一個可直接檢視、同場景重跑的對照環境。
+- **可重用範圍：** 瀏覽器互動／遊戲頁遇到效能回報落差時，以相同裝置、視窗、DPR 和場景連續重跑，搭配 FPS、rAF 分位數、Long Animation Frames 與 render CPU 時間確認現象是否可重現。
+- **注意事項：** `visibility=visible` 不等於有 DevTools/GPU trace，也不能證明不同瀏覽器宿主具有相同排程；`render()` CPU 時間不代表 GPU 完成呈現。此數據只是本次桌面工作區觀察，不能推論手機表現；未取得可歸因 trace 前不調整區塊大小或視距。
+- **驗證：** 兩輪公開量測頁皆完成並顯示標準 5,470 格場景；數值已同步記錄於[技術路線效能紀錄](tech-roadmap.md)。尚未取得 DevTools Performance trace 或中階手機實測。
+
 ## 2026-12-10｜固定 GitHub Actions 版本並排程相依更新
 
 - **做法：** 將 `checkout`（目前 v7.0.1）、`setup-node`（目前 v7.2.0）、`configure-pages`（v6.0.0）、`upload-pages-artifact`（v5.0.0）和 `deploy-pages`（v5.0.1）固定至完整 commit SHA，並以註解保留對應版本。新增 Dependabot 設定，每週檢查根目錄的 GitHub Actions 與 npm 相依。
