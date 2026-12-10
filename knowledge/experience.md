@@ -1,5 +1,13 @@
 # 開發經驗
 
+## 2026-12-10｜將 Pages 部署 Actions 更新至 Node.js 24
+
+- **做法：** 將 Pages workflow 的 `configure-pages`、`upload-pages-artifact` 和 `deploy-pages` 從 v5／v4／v4 更新至 v6／v5／v5；其餘已使用 v6 的 checkout 與 setup-node 不變。
+- **原因：** 新提交的 Actions 執行成功，但 GitHub 註記舊版 Pages actions 正以 Node.js 20 相容模式執行並將被強制切換至 Node.js 24。官方新版本已改用 Node 24，artifact action 亦升級其內部上傳依賴，讓 workflow 與目前 runner 執行環境一致。
+- **可重用範圍：** GitHub Pages 部署流程出現 Node runtime 棄用註記時，依官方 release notes 核對每個直接與包裝 action 的執行環境，再一起升級相關版本；升級後以實際 push workflow 確認測試和部署皆完成。
+- **注意事項：** GitHub-hosted runner 支援新 runtime；若改用版本較舊的 self-hosted runner，需先確認其 runner 版本符合 action 要求。`@vN` 標籤會追蹤該 major 的後續修補更新。
+- **驗證：** GitHub Pages run #75（提交 `b4a7ef1`）測試和部署成功，並出現 Node.js 20 棄用警告。此更新本身仍須等待新 workflow 執行，以確認 warning 已消失且 Pages 部署成功。
+
 ## 2026-12-10｜讓重新載入後接續最近抵達的島嶼
 
 - **做法：** 以獨立的 `island-blocks-location-v1` localStorage 欄位保存最近一次搭船／搭機抵達的島嶼 ID；啟動時只接受目前設定的島嶼 ID，並用既有 `getSpawnPoint()` 回到該島安全出生點。匯入世界備份或重設時清除位置欄位，世界 JSON 格式和舊版遷移維持不變。
