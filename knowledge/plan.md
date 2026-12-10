@@ -130,6 +130,7 @@
 - [x] 確認最新 `main` 提交 `dbc1607` 的 Actions 測試及 Pages 部署皆成功（Run #60；查核經驗見[開發經驗](experience.md)）。
 - [x] 更新 Pages 工作流程的設定、artifact 與部署 Actions 至官方 Node.js 24 版本，排除 Actions 執行環境棄用警告（[開發經驗](experience.md)）。
 - [x] 將工作流程使用的 GitHub Actions 固定至官方版本 commit SHA，並啟用 GitHub Actions 與 npm 每週 Dependabot 更新（Run #79；[開發經驗](experience.md)）。
+- [x] 依 Dependabot PR 將 `checkout` 更新至 v7.0.1、`setup-node` 更新至 v7.2.0；PR 測試及合併後 Pages workflow 均成功（Run #80；[開發經驗](experience.md)）。
 
 ## 目前原型操作
 
