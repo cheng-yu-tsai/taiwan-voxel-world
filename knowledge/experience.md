@@ -6,7 +6,7 @@
 - **原因：** major tag 可能隨上游更新而指向不同程式碼；完整 SHA 讓 workflow 使用內容固定且可重現，同時需有更新機制，避免版本固定後長期不更新。
 - **可重用範圍：** GitHub Actions workflow 用完整 SHA 綁定第三方 action，搭配 Dependabot 建立可審核的版本更新 PR；更新後依專案的測試與部署 gate 驗證新 SHA。
 - **注意事項：** SHA 應從官方 repository 的正式 release tag 核對，並保留人類可讀的版本註解；Dependabot 只會提出更新，仍需檢視其差異及 CI 結果。GitHub-hosted runner 支援本次使用的 Node.js 24 Actions。
-- **驗證：** 以 `git ls-remote` 核對 SHA 與官方版本 tags；Dependabot 對 `checkout` v7.0.1 與 `setup-node` v7.2.0 建立的 PR，其測試 job 皆成功。`npm test` 的 81 項測試通過，覆蓋率為行 98.93%／分支 91.24%／函式 100%，`git diff --check` 通過。初次固定 workflow 的 run #79（提交 `f75838b`）及合併更新後的 run #80（提交 `61abead`）測試與 Pages 部署皆成功；兩個 PR 已合併。
+- **驗證：** 以 `git ls-remote` 核對 SHA 與官方版本 tags；Dependabot 對 `checkout` v7.0.1 與 `setup-node` v7.2.0 建立的 PR，其測試 job 皆成功（PR runs #80–#81）。`npm test` 的 81 項測試通過，覆蓋率為行 98.93%／分支 91.24%／函式 100%，`git diff --check` 通過。初次固定 workflow 的 run #79（提交 `f75838b`）及合併更新後的 main run #83（提交 `61abead`）測試與 Pages 部署皆成功；兩個 PR 已合併。
 
 ## 2026-12-10｜將 Pages 部署 Actions 更新至 Node.js 24
 
